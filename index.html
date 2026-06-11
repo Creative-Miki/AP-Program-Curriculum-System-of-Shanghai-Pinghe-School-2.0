@@ -1,0 +1,1357 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>上海平和学校AP部选课、全学年大纲全穿透与成绩教务控制大盘 v20.0</title>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght=400;500;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-base: #0b0f19;      
+            --bg-surface: #131a2e;   
+            --bg-card: #1f294d;      
+            --border: #2e3b66;       
+            --primary: #3b82f6;      
+            --accent: #f59e0b;       
+            --success: #10b981;      
+            --danger: #ef4444;       
+            --text: #f9fafb;
+            --text-muted: #9ca3af;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Noto Sans SC', sans-serif; }
+        body { background-color: var(--bg-base); color: var(--text); padding: 20px; line-height: 1.5; font-size: 13px; }
+        
+        header { display: flex; justify-content: space-between; align-items: center; padding-bottom: 15px; border-bottom: 2px solid var(--border); margin-bottom: 20px; }
+        .logo-box h1 { font-size: 1.5rem; font-weight: 700; color: #fff; }
+        .logo-box p { font-size: 0.8rem; color: var(--text-muted); margin-top: 3px; }
+        
+        .auth-bar { display: flex; gap: 12px; align-items: center; position: relative; }
+        .role-tag { padding: 4px 8px; border-radius: 5px; font-weight: bold; font-size: 0.8rem; }
+        .role-tag.admin { background: rgba(245,158,11,0.2); color: var(--accent); border: 1px solid var(--accent); }
+        .role-tag.student { background: rgba(59,130,246,0.2); color: var(--primary); border: 1px solid var(--primary); }
+
+        .bell-container { position: relative; cursor: pointer; display: flex; align-items: center; justify-content: center; width: 34px; height: 34px; background: var(--bg-card); border-radius: 6px; border: 1px solid var(--border); }
+        .bell-badge { position: absolute; top: -4px; right: -4px; background: var(--danger); color: white; border-radius: 50%; padding: 1px 5px; font-size: 0.65rem; font-weight: bold; }
+
+        /* 门户网关 */
+        .gateway-container { max-width: 420px; margin: 60px auto; background: var(--bg-surface); border: 2px solid var(--border); border-radius: 12px; padding: 30px; box-shadow: 0 20px 25px -5px rgba(0,0,0,0.6); }
+        .gateway-title { font-size: 1.3rem; font-weight: bold; text-align: center; color: #fff; border-bottom: 2px solid var(--border); padding-bottom: 12px; margin-bottom: 15px; }
+
+        /* 工作区大框架 */
+        .main-workspace { display: none; grid-template-columns: 1fr; gap: 20px; max-width: 1440px; margin: 0 auto; }
+        
+        /* 页签导航样式（去除了第一页等字样） */
+        .student-tab-nav { display: flex; gap: 10px; margin-bottom: 15px; background: var(--bg-surface); padding: 8px; border-radius: 8px; border: 1px solid var(--border); }
+        .tab-btn { padding: 8px 16px; background: transparent; color: var(--text-muted); border: none; border-radius: 6px; font-weight: bold; cursor: pointer; font-size: 0.9rem; transition: all 0.2s; }
+        .tab-btn.active { background: var(--primary); color: #fff; }
+
+        .student-page-view { display: none; }
+        .student-page-view.active { display: block; }
+
+        .panel { background: var(--bg-surface); border: 2px solid var(--border); border-radius: 10px; padding: 20px; display: flex; flex-direction: column; gap: 15px; height: fit-content; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.4); margin-bottom: 20px; }
+        .panel-title { font-size: 1.1rem; font-weight: 700; color: #fff; border-left: 4px solid var(--primary); padding-left: 8px; margin-bottom: 4px; display: flex; justify-content: space-between; align-items: center; }
+        
+        .form-item { display: flex; flex-direction: column; gap: 4px; }
+        .form-item label { font-size: 0.8rem; color: #cbd5e1; font-weight: 600; }
+        .form-item input, .form-item select, .form-item textarea { background: var(--bg-base); border: 1px solid var(--border); padding: 8px 12px; border-radius: 6px; color: #fff; font-size: 0.9rem; width: 100%; }
+        .form-item input:disabled, .form-item select:disabled, .form-item textarea:disabled { opacity: 0.5; background: rgba(0,0,0,0.5); cursor: not-allowed; }
+
+        .grade-checkbox-group { display: flex; gap: 12px; background: var(--bg-base); padding: 8px 12px; border: 1px solid var(--border); border-radius: 6px; }
+        .grade-checkbox-group label { display: flex; align-items: center; gap: 4px; color: #fff; cursor: pointer; font-size: 0.85rem; }
+        .grade-checkbox-group input { width: auto; cursor: pointer; }
+
+        .search-row { display: grid; grid-template-columns: repeat(4, 1fr) auto; gap: 8px; align-items: flex-end; margin-bottom: 12px; background: rgba(0,0,0,0.2); padding: 10px; border-radius: 6px; }
+
+        .btn { padding: 8px 14px; border-radius: 6px; border: none; font-size: 0.85rem; font-weight: 600; cursor: pointer; transition: all 0.2s; text-align: center; }
+        .btn-primary { background: var(--primary); color: #fff; }
+        .btn-accent { background: var(--accent); color: #000; }
+        .btn-success { background: var(--success); color: #fff; }
+        .btn-danger { background: rgba(239,68,68,0.1); color: var(--danger); border: 1px solid var(--danger); }
+        .btn-danger:hover { background: var(--danger); color: #fff; }
+
+        .table-container { max-height: 250px; overflow-y: auto; border: 1px solid var(--border); border-radius: 6px; background: var(--bg-base); }
+        table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+        th, td { padding: 10px 12px; border-bottom: 1px solid var(--border); text-align: left; color: #fff; }
+        th { background: var(--bg-card); color: #cbd5e1; position: sticky; top: 0; z-index: 10; }
+
+        .course-card-v16 { background: var(--bg-base); border: 1px solid var(--border); padding: 14px; border-radius: 8px; margin-bottom: 10px; border-left: 4px solid var(--primary); cursor: pointer; transition: transform 0.2s; }
+        .course-card-v16:hover { transform: translateX(3px); background: rgba(255,255,255,0.02); }
+        .course-card-v16.elective-type { border-left-color: var(--accent); }
+
+        .admin-course-item { display: flex; justify-content: space-between; align-items: center; background: var(--bg-base); border: 1px solid var(--border); padding: 10px 14px; border-radius: 6px; margin-bottom: 6px; }
+
+        /* 全屏独立特权审查页 */
+        #adminInspectFullscreenPage { display: none; max-width: 1440px; margin: 0 auto; background: var(--bg-surface); border: 2px solid var(--primary); border-radius: 12px; padding: 25px; }
+        .modal-mask { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.85); backdrop-filter: blur(3px); justify-content: center; align-items: center; z-index: 999; }
+        .modal-box { background: var(--bg-surface); border: 2px solid var(--border); padding: 22px; border-radius: 10px; max-width: 650px; width: 90%; max-height: 85vh; overflow-y: auto; }
+        .gpa-config-panel { background: #1c1530; border: 2px solid var(--accent); border-radius: 8px; padding: 15px; width: 340px; display: none; position: absolute; right: 20px; top: 70px; z-index: 1000; box-shadow: 0 10px 15px -3px rgba(0,0,0,0.5); }
+    </style>
+</head>
+<body>
+
+<header id="mainHeader" style="display: none;">
+    <div class="logo-box">
+        <h1>上海平和学校 AP 部选课、全学年大纲全穿透与成绩教务控制大盘</h1>
+        <p>个性化留学画像系统 • 全局权限硬锁定逻辑控制</p>
+    </div>
+    <div class="auth-bar">
+        <span id="teacherGpaSettingLink" style="color: var(--accent); font-weight: bold; cursor: pointer; text-decoration: underline; margin-right: 15px;" onclick="toggleGpaConfigPanelView()">⚙️ GPA设置</span>
+        
+        <div class="gpa-config-panel" id="gpaConfigPanelBox">
+            <div style="font-weight: bold; color: var(--accent); margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center;">
+                <span>🎯 GPA 级别映射设置</span>
+                <button class="btn btn-danger" style="padding:1px 5px; font-size:0.7rem;" onclick="toggleGpaConfigPanelView()">关闭</button>
+            </div>
+            <div style="display: flex; flex-direction: column; gap: 6px; margin-bottom: 10px;" id="gpaMatrixInputsContainer"></div>
+            <button class="btn btn-accent" style="width:100%; padding:5px;" onclick="saveGpaMatrixSettingsFromUi()">保存并重构全校成绩标准</button>
+        </div>
+
+        <div class="bell-container" id="adminBellBtn" style="display:none;" onclick="openBellModal()">
+            <span>🔔</span><span class="bell-badge" id="bellBadgeCount">0</span>
+        </div>
+        <span class="role-tag" id="roleBadge">VISITOR</span>
+        <span id="welcomeUserText" style="color: #fff; font-weight: bold;"></span>
+        <button class="btn btn-danger" style="padding:4px 10px;" onclick="executeLogout()">安全登出</button>
+    </div>
+</header>
+
+<div class="gateway-container" id="gatewayPanel">
+    <div class="gateway-title">上海平和 AP 部教务系统</div>
+    <div id="loginFormView" style="display: flex; flex-direction: column; gap: 12px;">
+        <div class="form-item"><label>用户名 (UID / 老师 / 学号)</label><input type="text" id="loginUid"></div>
+        <div class="form-item"><label>安全认证密码</label><input type="password" id="loginPwd"></div>
+        <button class="btn btn-primary" style="padding: 10px;" onclick="executeLoginAuth()">鉴权登录</button>
+        <div style="text-align: center; font-size: 0.8rem; border-top: 1px solid var(--border); padding-top: 10px;">
+            <a href="javascript:void(0)" style="color: var(--accent); text-decoration: none;" onclick="switchGatewayView(true)">申请注册新学籍账户</a>
+        </div>
+    </div>
+
+    <div id="registerFormView" style="display: none; flex-direction: column; gap: 12px;">
+        <div class="form-item"><label>学生真实姓名</label><input type="text" id="regName"></div>
+        <div class="form-item"><label>行政班级</label><input type="text" id="regClass"></div>
+        <div class="form-item"><label>当前就读年级</label><select id="regGrade"><option value="9">G9（预高）</option><option value="10">G10（高一）</option><option value="11">G11（高二）</option><option value="12">G12（高三）</option></select></div>
+        <div class="form-item"><label>设定账户 UID (学号)</label><input type="text" id="regUid"></div>
+        <div class="form-item"><label>设定密码</label><input type="password" id="regPwd"></div>
+        <button class="btn btn-accent" style="padding: 10px;" onclick="executeRegisterSubmit()">提交学籍注册审核</button>
+        <div style="text-align: center; font-size: 0.8rem;"><a href="javascript:void(0)" style="color: var(--primary); text-decoration: none;" onclick="switchGatewayView(false)">返回登录</a></div>
+    </div>
+</div>
+
+<div class="main-workspace" id="systemWorkspace">
+    
+    <div style="width: 100%; display: none;" id="studentRootBox">
+        <div class="student-tab-nav">
+            <button class="tab-btn active" id="btnTab1" onclick="switchStudentPage(1)">GPA大盘 & 选课舱</button>
+            <button class="tab-btn" id="btnTab2" onclick="switchStudentPage(2)">个人档案与背景提升中心</button>
+            <button class="tab-btn" id="btnTab3" onclick="switchStudentPage(3)">全学年开课数字图书馆</button>
+            <button class="tab-btn" id="btnTab4" onclick="switchStudentPage(4)">💡 AI 智能选课与竞赛推荐</button>
+        </div>
+
+        <div class="student-page-view active" id="studentPageView1">
+            <div class="panel">
+                <div class="panel-title">
+                    <span>📊 选课规划花名册与 GPA 实时看板</span>
+                    <div>
+                        <button class="btn btn-accent" style="padding:3px 8px; font-size:0.75rem;" onclick="openStageGpaSandboxModal()">🧮 临时阶段 GPA 沙盒</button>
+                        <select id="viewGradeSelector" style="width:130px; display:inline-block; padding:2px; background:#000; font-size:0.75rem; margin-left:5px;" onchange="refreshCourseGridAndGpa()">
+                            <option value="9">G9（预高）</option><option value="10">G10（高一）</option><option value="11">G11（高二）</option><option value="12">G12（高三）</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div style="background: rgba(59,130,246,0.06); border: 1px dashed var(--primary); padding: 12px; border-radius: 6px; display: flex; justify-content: space-around; font-weight: bold; font-size: 1rem;">
+                    <span style="color:var(--primary);">🔒 官方未加权 GPA: <span id="realUnweightedGpaBox">--</span></span>
+                    <span style="color:var(--success);">★ 平和加权 GPA: <span id="realWeightedGpaBox">--</span></span>
+                </div>
+
+                <div style="background: rgba(245,158,11,0.04); border: 1px solid var(--accent); padding: 15px; border-radius: 8px;">
+                    <div style="font-weight: bold; color: var(--accent); margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center;">
+                        <span>🎯 选修课科目分类选报栏目</span>
+                        <span id="electiveLockStateBadge" style="background: var(--danger); color: white; padding: 2px 6px; border-radius: 4px; font-size: 0.75rem;">未锁定</span>
+                    </div>
+                    <div id="globalLockWarningBox" style="display:none; color:var(--danger); font-weight:bold; margin-bottom:10px;">⚠️ 教务处已全局锁定了信息更改权限，当前无法变动。</div>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px;">
+                        <div class="form-item"><label>栏目 A：数学类 / 科学综合类选修</label><select id="studentSelectElectiveA" onchange="previewElectiveSelection()"></select></div>
+                        <div class="form-item"><label>栏目 B：物理类 / 人文艺术类选修</label><select id="studentSelectElectiveB" onchange="previewElectiveSelection()"></select></div>
+                    </div>
+                    <button class="btn btn-success" id="btnLockElectiveSubmit" style="width: 100%;" onclick="executeLockStudentElectives()">🔒 确认并锁定选修课选课方案</button>
+                </div>
+
+                <h3 style="color:#fff; font-size:0.95rem; margin-top:5px;">📋 当前已排定校内选课卡片明细 (点击卡片查看详情与调换课)</h3>
+                <div id="schoolCourseListContainer"></div>
+            </div>
+        </div>
+
+        <div class="student-page-view" id="studentPageView2">
+            <div class="panel" style="border-left: 4px solid var(--accent);">
+                <div class="panel-title">👤 我的学生个人档案与升学目标规划</div>
+                <div style="display:grid; grid-template-columns: 1fr 1fr; gap:15px; margin-bottom: 10px;">
+                    <div class="form-item">
+                        <label>就读年级选择 (可随时手动修正)</label>
+                        <select id="studentProfileGradeField">
+                            <option value="9">G9（预高）</option><option value="10">G10（高一）</option><option value="11">G11（高二）</option><option value="12">G12（高三）</option>
+                        </select>
+                    </div>
+                    <div class="form-item">
+                        <label>行政班级输入</label>
+                        <input type="text" id="studentProfileClassField">
+                    </div>
+                </div>
+                
+                <div style="background: rgba(255,255,255,0.03); padding: 12px; border-radius: 6px; border: 1px dashed var(--border); display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px;">
+                    <div class="form-item">
+                        <label>🗺️ 申请目标国家/地区地区</label>
+                        <select id="studentProfileCountrySelect" onchange="toggleCustomCountryField()">
+                            <option value="美国">美国 (USA)</option>
+                            <option value="英国">英国 (UK)</option>
+                            <option value="中国香港">中国香港 (HK)</option>
+                            <option value="加拿大">加拿大 (Canada)</option>
+                            <option value="澳大利亚">澳大利亚 (Australia)</option>
+                            <option value="其他">其他 (手动在全球范围输入)</option>
+                        </select>
+                    </div>
+                    <div class="form-item" id="customCountryFormItem" style="display: none;">
+                        <label>✍️ 输入其他目标国家</label>
+                        <input type="text" id="studentProfileCustomCountry" placeholder="例如：新加坡 / 日本">
+                    </div>
+                    <div class="form-item">
+                        <label>🏛️ 目标院校大学全称</label>
+                        <input type="text" id="studentProfileTargetUniv" placeholder="例如：UC Berkeley / 帝国理工">
+                    </div>
+                    <div class="form-item">
+                        <label>📊 期望申请院校档次</label>
+                        <select id="studentProfileUnivLevel">
+                            <option value="Top 10 / 藤校级">Top 10 / 藤校级 / G5</option>
+                            <option value="Top 30 顶尖名校">Top 30 顶尖名校</option>
+                            <option value="Top 50 优质名校">Top 50 优质名校</option>
+                            <option value="其他目标档次">其他目标档次</option>
+                        </select>
+                    </div>
+                </div>
+
+                <button class="btn btn-accent" id="studentProfileSaveBtn" onclick="executeSaveStudentProfile()">💾 保存并更新我的个人学籍与升学大盘档案</button>
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top:15px;">
+                <div class="panel">
+                    <div class="panel-title" style="border-left-color: var(--accent);">🏅 独立学术竞赛呈报与维护中心</div>
+                    <input type="hidden" id="editCompIndex" value="">
+                    <div class="form-item">
+                        <label>竞赛栏目/名称选择</label>
+                        <select id="compNameSelect" onchange="toggleCustomCompetitionInput()">
+                            <option value="数学类：AMC 10/12 数学竞赛">数学类：AMC 10/12 数学竞赛</option>
+                            <option value="数学类：HiMCM 国际高中生建模">数学类：HiMCM 国际高中生建模</option>
+                            <option value="物理类：Physics Bowl 物理碗">物理类：Physics Bowl 物理碗</option>
+                            <option value="化学类：USNCO 美国化学奥赛">化学类：USNCO 美国化学奥赛</option>
+                            <option value="其他">其他 (自主填写竞赛全称)</option>
+                        </select>
+                    </div>
+                    <div class="form-item" id="customCompFormItem" style="display:none;"><label>输入自定义竞赛名称</label><input type="text" id="customCompName"></div>
+                    <div class="form-item"><label>所获最高荣誉/成果分数</label><input type="text" id="compAward"></div>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
+                        <button class="btn btn-primary" id="compBtn1" onclick="executeSaveCompetition(false)">💾 本地暂存竞赛</button>
+                        <button class="btn btn-success" id="compBtn2" onclick="executeSaveCompetition(true)">🚀 保存并上传到教务处</button>
+                    </div>
+                    <div id="compEditCancelBtnBox" style="display: none;"><button class="btn btn-danger" style="width: 100%;" onclick="clearCompForm()">取消修改模式</button></div>
+
+                    <div class="table-container">
+                        <table>
+                            <thead><tr><th>竞赛名称</th><th>表现成果</th><th>提报状态</th><th>操作</th></tr></thead>
+                            <tbody id="competitionRecordsTbody"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="panel">
+                    <div class="panel-title" style="border-left-color: var(--success);">🌱 独立社会志愿活动呈报与维护中心</div>
+                    <input type="hidden" id="editVolIndex" value="">
+                    <div class="form-item"><label>志愿活动场所/机构</label><input type="text" id="volPlace"></div>
+                    <div class="form-item"><label>累计认定服务工时 (Hours)</label><input type="number" id="volHours"></div>
+                    <div class="form-item"><label>活动服务工作简述</label><input type="text" id="volDesc"></div>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
+                        <button class="btn btn-primary" id="volBtn1" onclick="executeSaveVolunteer(false)">💾 本地暂存活动</button>
+                        <button class="btn btn-success" id="volBtn2" onclick="executeSaveVolunteer(true)">🚀 保存并上传到教务处</button>
+                    </div>
+                    <div id="volEditCancelBtnBox" style="display: none;"><button class="btn btn-danger" style="width: 100%;" onclick="clearVolForm()">取消修改模式</button></div>
+
+                    <div class="table-container">
+                        <table>
+                            <thead><tr><th>活动场所</th><th>认定工时</th><th>提报状态</th><th>操作</th></tr></thead>
+                            <tbody id="volunteerRecordsTbody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="student-page-view" id="studentPageView3">
+            <div class="panel">
+                <div class="panel-title">🏛️ 平和学校 AP 全学年开课大纲数字图书馆 (学子通览版)</div>
+                <div style="display: flex; gap: 8px; margin-bottom: 10px; background: rgba(0,0,0,0.2); padding: 8px; border-radius: 6px; flex-wrap: wrap;">
+                    <span style="font-weight: bold; align-self: center;">穿透模式筛选：</span>
+                    <button class="btn btn-accent" style="padding:4px 14px;" onclick="renderGlobalLibrary('TOTAL')">🌍 TOTAL 全库通览</button>
+                    <button class="btn btn-primary" style="padding:4px 12px;" onclick="renderGlobalLibrary('9')">G9（预高）</button>
+                    <button class="btn btn-primary" style="padding:4px 12px;" onclick="renderGlobalLibrary('10')">G10（高一）</button>
+                    <button class="btn btn-primary" style="padding:4px 12px;" onclick="renderGlobalLibrary('11')">G11（高二）</button>
+                    <button class="btn btn-primary" style="padding:4px 12px;" onclick="renderGlobalLibrary('12')">G12（高三）</button>
+                </div>
+                <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 15px;" id="globalLibraryFlexContainer"></div>
+            </div>
+        </div>
+
+        <div class="student-page-view" id="studentPageView4">
+            <div class="panel" style="border-top: 4px solid var(--primary);">
+                <div class="panel-title">💡 API 融合智库：未来学年精准选课与背景提升策略生成器</div>
+                <p style="color: var(--text-muted); font-size:0.8rem;">该模块聚合平和AP开课总纲库，根据您的期望留学年级、国家和规划专业，精准推荐具有高学术含金量的AP必选组合和名校高认可度学术竞赛。</p>
+                
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap:15px; background: rgba(0,0,0,0.2); padding:15px; border-radius:8px;">
+                    <div class="form-item">
+                        <label>🎯 拟申请/感兴趣的专业大类</label>
+                        <select id="apiRecommendMajorSelect">
+                            <option value="STEM">计算机科学 / 机器人 / 理工类 (STEM)</option>
+                            <option value="Econ">经济学 / 商业管理 / 金融类 (Business)</option>
+                            <option value="Humanities">人文社科 / 心理学 / 传媒艺术类 (Arts)</option>
+                        </select>
+                    </div>
+                    <div class="form-item" style="justify-content: flex-end;">
+                        <button class="btn btn-success" style="padding: 10px; font-size:0.9rem;" onclick="executeGenerateAiRecommendations()">⚡ 智能一键对齐生成选课与背景方案</button>
+                    </div>
+                </div>
+
+                <div id="apiResultWrapper" style="display:none; margin-top:10px; display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                    <div style="background:rgba(59,130,246,0.05); border:1px solid var(--primary); padding:15px; border-radius:8px;">
+                        <h4 style="color:var(--primary); margin-bottom:10px; font-size:1rem;">📚 对应未来AP核心选课体系匹配方案</h4>
+                        <div style="margin-bottom:10px;">
+                            <span style="background:var(--danger); color:white; padding:2px 6px; border-radius:4px; font-size:0.7rem; font-weight:bold;">高难度挑战推荐 (AP级别)</span>
+                            <ul id="apiRecHighList" style="margin-left:18px; margin-top:5px; color:#fff; line-height:1.7;"></ul>
+                        </div>
+                        <div>
+                            <span style="background:var(--primary); color:white; padding:2px 6px; border-radius:4px; font-size:0.7rem; font-weight:bold;">建议基础夯实 (常规/荣誉级)</span>
+                            <ul id="apiRecNormalList" style="margin-left:18px; margin-top:5px; color:var(--text-muted); line-height:1.7;"></ul>
+                        </div>
+                    </div>
+
+                    <div style="background:rgba(245,158,11,0.05); border:1px solid var(--accent); padding:15px; border-radius:8px;">
+                        <h4 style="color:var(--accent); margin-bottom:10px; font-size:1rem;">🏅 名校高含金量对应推荐学术竞赛</h4>
+                        <ul id="apiRecCompList" style="margin-left:18px; color:#fff; line-height:2;"></ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="panel" id="adminExclusiveDashboard" style="display: none; width: 100%;">
+        <div style="background: rgba(239,68,68,0.15); border: 2px solid var(--danger); border-radius: 8px; padding: 15px; margin-bottom: 15px; display: flex; justify-content: space-between; align-items: center;">
+            <div>
+                <b style="color:var(--danger); font-size:1.1rem; display:block;">🔒 全校学生端权限全局硬控制锁</b>
+                <span style="color:var(--text-muted); font-size:0.8rem;">锁定后，全体学生将无法自主更改选课方案与个人档案（含基本信息和留学国家目标）。</span>
+            </div>
+            <div>
+                <select id="adminGlobalLockSelect" onchange="executeToggleGlobalLockSwitch()" style="background:#0b0f19; color:#fff; border:1px solid var(--danger); padding:8px 16px; font-weight:bold; border-radius:6px; font-size:0.9rem; width:180px;">
+                    <option value="false">🔓 允许自行修改</option>
+                    <option value="true">🔒 锁定禁止修改</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="panel-title" style="border-left-color: var(--accent); margin-bottom:15px;">🛠️ 平和学校 AP 教务全局课程总库与全能档案控制台</div>
+        
+        <div style="display: grid; grid-template-columns: 1fr 1.2fr; gap:20px;">
+            <div style="background:rgba(0,0,0,0.2); padding:15px; border-radius:8px; border:1px solid var(--border);">
+                <h4 style="margin-bottom:10px; color:var(--accent);">🔍 全功能深度调阅学生学籍页 (支持联合检索)</h4>
+                <div class="search-row">
+                    <div class="form-item"><label>学号</label><input type="text" id="searchUid"></div>
+                    <div class="form-item"><label>姓名</label><input type="text" id="searchName"></div>
+                    <div class="form-item"><label>年级</label><select id="searchGrade"><option value="">全部</option><option value="9">G9（预高）</option><option value="10">G10（高一）</option><option value="11">G11（高二）</option><option value="12">G12（高三）</option></select></div>
+                    <div class="form-item"><label>班级</label><input type="text" id="searchClass"></div>
+                    <button class="btn btn-primary" onclick="renderAdminStudentLookupList()">搜索</button>
+                </div>
+                <div class="table-container" style="max-height: 480px;">
+                    <table>
+                        <thead><tr><th>学号UID</th><th>姓名</th><th>年级</th><th>班级</th><th>操作</th></tr></thead>
+                        <tbody id="adminStudentLookupTbody"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div style="background:rgba(255,255,255,0.02); padding:15px; border-radius:8px; border:1px solid var(--border);">
+                <h4 style="margin-bottom:10px; color:var(--primary);">📐 全校开课总库配置大盘（无代码·混合大筛选一体化）</h4>
+                
+                <div style="background: rgba(0,0,0,0.3); padding: 12px; border-radius: 6px; margin-bottom: 12px; border: 1px dashed var(--border);">
+                    <div style="font-weight: bold; color: var(--accent); margin-bottom: 6px;" id="courseFormModeTitle">新增课程模式</div>
+                    <div class="form-item" style="margin-bottom:8px;">
+                        <label>发布所属大纲栏目分类</label>
+                        <select id="adminNewCourseCat">
+                            <option value="数学类">数学类</option><option value="物理类">物理类</option><option value="人文社科类">人文社科类</option><option value="艺术与外语类">艺术与外语类</option><option value="体育与健康类">体育与健康类</option>
+                        </select>
+                    </div>
+                    <div class="form-item" style="margin-bottom:8px;">
+                        <label>发布目标年级 (支持多选)</label>
+                        <div class="grade-checkbox-group">
+                            <label><input type="checkbox" name="adminCourseTargetGrades" value="9"> G9（预高）</label>
+                            <label><input type="checkbox" name="adminCourseTargetGrades" value="10"> G10（高一）</label>
+                            <label><input type="checkbox" name="adminCourseTargetGrades" value="11"> G11（高二）</label>
+                            <label><input type="checkbox" name="adminCourseTargetGrades" value="12"> G12（高三）</label>
+                        </div>
+                    </div>
+                    <div style="display:grid; grid-template-columns: 2fr 1fr; gap:8px; margin-bottom:8px;">
+                        <div class="form-item"><label>学科完整名称</label><input type="text" id="metaCourseName"></div>
+                        <div class="form-item"><label>课程权重级别</label><select id="metaCourseType"><option value="Advance">AP级别 (加1分)</option><option value="Honor">荣誉级别 (加0.5分)</option><option value="Regular">常规级别</option></select></div>
+                    </div>
+                    <div class="form-item" style="margin-bottom:8px;"><label>大纲核心介绍说明内容摘要</label><textarea id="metaCourseDesc" rows="2"></textarea></div>
+                    <div class="form-item" style="margin-bottom:8px;"><label>绑定上传的指导文件附件</label><input type="text" id="metaCourseFileSimulateName"></div>
+                    <div style="display: flex; gap: 8px;">
+                        <button class="btn btn-success" style="flex: 1;" onclick="executeAdminSaveMetaCourseInfo()">💾 保存课程信息</button>
+                        <button class="btn btn-danger" style="display: none;" id="btnCancelEditCourseMode" onclick="exitCourseEditMode()">取消修改</button>
+                    </div>
+                </div>
+
+                <div style="background:var(--bg-card); padding:10px; border-radius:6px; margin-bottom:8px; border:1px solid var(--border);">
+                    <div style="font-weight: bold; margin-bottom:6px; color:#fff;">🌪️ 全库混合动态大筛选检索栏</div>
+                    <input type="text" id="searchCourseKeyword" oninput="renderAdminCourseManageList()" placeholder="输入课程名字、包含年级、或者分类栏目进行大混合筛选..." style="width: 100%; padding: 8px; background: #0b0f19; color: #fff; border: 1px solid var(--primary); border-radius:4px;">
+                </div>
+                
+                <div class="table-container" style="max-height: 280px;" id="adminCourseManageListContainer"></div>
+            </div>
+        </div>
+    </div>
+
+    <div id="adminInspectFullscreenPage">
+        <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:2px solid var(--primary); padding-bottom:12px; margin-bottom:20px;">
+            <div>
+                <button class="btn btn-danger" style="font-size:1rem; padding:6px 16px; font-weight:bold;" onclick="closeInspectFullscreenPage()">← 返回全局教务首页</button>
+            </div>
+            <div style="text-align:right;">
+                <h2 style="color:var(--primary); font-size:1.4rem;">🏫 独立教务全屏审查特权页</h2>
+                <p style="font-size:0.85rem; color:var(--text-muted); margin-top:2px;">正在审查学生账户：<span id="inspectTargetNameText" style="color:#fff; font-weight:bold;"></span> (<span id="inspectTargetUidText"></span>)</p>
+                <div id="inspectTargetCountryInfoBox" style="font-size:0.8rem; color:var(--accent); margin-top:3px;"></div>
+            </div>
+        </div>
+
+        <div id="adminUnlockActionBox" style="margin-bottom:15px; padding:12px; background:rgba(239,68,68,0.12); border:1px solid var(--danger); border-radius:6px; display:none; justify-content:space-between; align-items:center;">
+            <span style="color:var(--danger); font-weight:bold;">⚠️ 该学子向教务处发送了选课方案解锁请求！</span>
+            <button class="btn btn-accent" style="padding:4px 12px;" onclick="executeAdminApproveUnlockElective()">准许解锁重设</button>
+        </div>
+
+        <div style="display:grid; grid-template-columns: 1.3fr 0.7fr; gap:20px;">
+            <div style="background:rgba(255,255,255,0.02); padding:18px; border-radius:8px; border:1px solid var(--border);">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+                    <h3 style="color:var(--accent); font-size:1.1rem;">📊 原始百分比得分录入检查器 (平铺通览多门科目)</h3>
+                    <select id="inspectGradeFilter" style="padding:6px; background:#000; color:#fff; border-radius:4px; width:140px;" onchange="renderInspectStudentCourses()"><option value="9">G9（预高）</option><option value="10">G10（高一）</option><option value="11">G11（高二）</option><option value="12">G12（高三）</option></select>
+                </div>
+                
+                <div style="border: 1px solid var(--border); border-radius: 6px; background: var(--bg-base); margin-bottom:15px;">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th style="padding:12px;">科目名称</th>
+                                <th style="padding:12px;">所属栏目</th>
+                                <th style="padding:12px; width:220px;">官方得分录入 (0-100)</th>
+                            </tr>
+                        </thead>
+                        <tbody id="inspectCoursesTbody"></tbody>
+                    </table>
+                </div>
+                <button class="btn btn-success" style="width:100%; padding:12px; font-size:1rem;" onclick="executeAdminSaveBatchScores()">💾 核准并锁死封存此学生此年级所有得分</button>
+            </div>
+
+            <div style="display:flex; flex-direction:column; gap:15px;">
+                <div style="background:rgba(16,185,129,0.03); padding:15px; border-radius:8px; border:1px solid var(--border);">
+                    <h3 style="color:var(--success); font-size:1rem; margin-bottom:8px;">🏅 已上报学术竞赛资质成果</h3>
+                    <div class="table-container" style="max-height: 200px;"><table style="width:100%;"><thead><tr><th>竞赛名称</th><th>表现</th></tr></thead><tbody id="inspectCompetitionsTbody"></tbody></table></div>
+                </div>
+                <div style="background:rgba(245,158,11,0.03); padding:15px; border-radius:8px; border:1px solid var(--border);">
+                    <h3 style="color:var(--accent); font-size:1rem; margin-bottom:8px;">🌱 社会公益志愿工时累计</h3>
+                    <div class="table-container" style="max-height: 200px;"><table style="width:100%;"><thead><tr><th>活动场所</th><th>工时</th><th>提报状态</th></tr></thead><tbody id="inspectVolunteersTbody"></tbody></table></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal-mask" id="stageGpaSandboxModal">
+    <div class="modal-box">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; border-bottom:2px solid var(--border); padding-bottom:8px;">
+            <h3 style="color:var(--accent); font-size:1.1rem;">🧮 临时阶段 GPA 沙盒模拟推演器</h3>
+        </div>
+        <div style="display:flex; gap:10px; margin-bottom:12px; background:rgba(0,0,0,0.3); padding:10px; border-radius:6px;">
+            <button class="btn btn-primary" style="font-size:0.8rem;" onclick="loadCurrentEnrolledCoursesToSandbox()">⚡ 一键键入我自己上的那门课</button>
+            <button class="btn btn-danger" style="margin-left:auto;" onclick="triggerClearSandboxConfirm()">🧹 清空沙盒</button>
+        </div>
+        <div class="table-container" style="max-height: 200px; margin-bottom:12px;">
+            <table>
+                <thead><tr><th>课程/栏目名称</th><th>加权类别</th><th>预期百分比得分 (0-100)</th><th>操作</th></tr></thead>
+                <tbody id="sandboxCourseRowsTbody"></tbody>
+            </table>
+        </div>
+        <button class="btn btn-primary" style="padding:4px 10px; font-size:0.8rem; margin-bottom:15px;" onclick="addNewRowToSandbox('', 'Advance', '')">➕ 增加自拟模拟学科项</button>
+        <div style="background:var(--bg-card); padding:12px; border-radius:6px; display:grid; grid-template-columns:1fr 1fr; text-align:center; gap:10px; border:1px solid var(--primary);">
+            <div><span style="display:block; font-size:0.75rem; color:var(--text-muted);">推演未加权 GPA</span><b style="font-size:1.2rem; color:var(--accent);" id="sandboxUnweightedResult">0.00</b></div>
+            <div><span style="display:block; font-size:0.75rem; color:var(--text-muted);">推演平和加权 GPA</span><b style="font-size:1.2rem; color:var(--success);" id="sandboxWeightedResult">0.00</b></div>
+        </div>
+        <div style="display:flex; justify-content:flex-end; margin-top:15px;"><button class="btn btn-danger" onclick="closeStageGpaSandboxModal()">关闭推演箱</button></div>
+    </div>
+</div>
+
+<div class="modal-mask" id="adminBellModal">
+    <div class="modal-box">
+        <h3 style="color:var(--accent); margin-bottom:12px; border-bottom:1px solid var(--border); padding-bottom:5px;">🔔 教务处待办流</h3>
+        <div class="table-container" style="margin-bottom: 15px;">
+            <h4 style="padding:5px; color:var(--primary);">👤 待准许注册学籍名册</h4>
+            <table>
+                <thead><tr><th>学号UID</th><th>学生姓名</th><th>预设年级</th><th>操作</th></tr></thead>
+                <tbody id="bellRegisterRequestsTbody"></tbody>
+            </table>
+        </div>
+        <div class="table-container">
+            <h4 style="padding:5px; color:var(--accent);">🔄 待处理调换课申请汇总</h4>
+            <table>
+                <thead><tr><th>申请学生</th><th>原排定课程</th><th>操作</th></tr></thead>
+                <tbody id="bellCourseChangeRequestsTbody"></tbody>
+            </table>
+        </div>
+        <div style="display:flex; justify-content:flex-end; margin-top:15px;"><button class="btn btn-danger" onclick="document.getElementById('adminBellModal').style.display='none'">关闭</button></div>
+    </div>
+</div>
+
+<div class="modal-mask" id="courseDetailActionModal">
+    <div class="modal-box" style="max-width: 480px;">
+        <h3 style="color: var(--primary); border-bottom: 1px solid var(--border); padding-bottom: 5px; margin-bottom: 12px;">📖 课程核心大纲指导及教务资料馆</h3>
+        <div style="display: flex; flex-direction: column; gap: 10px; background: rgba(0,0,0,0.3); padding: 15px; border-radius: 8px;">
+            <p><b>科目名称：</b><span id="modalTargetCourseName" style="color: #fff;"></span></p>
+            <p><b>大纲栏目：</b><span id="modalTargetCourseCat" style="color: var(--accent);"></span></p>
+            <p><b>课程介绍：</b><span id="modalTargetCourseDesc" style="color: #cbd5e1; font-style: italic;"></span></p>
+            <p><b>指导文件：</b><span id="modalTargetCourseFile" style="color: var(--success); text-decoration: underline; cursor: pointer;"></span></p>
+        </div>
+        <div id="studentCourseChangeApplicationZone" style="margin-top: 15px; border-top: 1px dashed var(--border); padding-top: 10px;">
+            <h4 style="color: var(--accent); margin-bottom: 8px;">🔄 向教务处呈报调换课申请</h4>
+            <div class="form-item" style="margin-bottom: 10px;"><label>填写申请调换的目的科目/理由述求</label><input type="text" id="courseChangeReasonInput"></div>
+            <button class="btn btn-accent" style="width: 100%;" onclick="executeSubmitCourseChangeApp()">向教务系统正式递交申请</button>
+        </div>
+        <div style="display: flex; justify-content: flex-end; margin-top: 15px;"><button class="btn btn-danger" onclick="document.getElementById('courseDetailActionModal').style.display='none'">关闭</button></div>
+    </div>
+</div>
+
+<script>
+let globalMetaCoursesDb = JSON.parse(localStorage.getItem('PH_GLOBAL_META_COURSES_V20')) || [
+    { id: "c1", name: "Pre-AP Algebra 2", type: "Honor", desc: "平和预高核心基础代数大纲", file: "Algebra2_Guide.pdf", cat: "数学类", grades: ["9"] },
+    { id: "c2", name: "AP Precalculus", type: "Advance", desc: "预高/高一选修微积分预备项目", file: "AP_Precalc_Syllabus.pdf", cat: "数学类", grades: ["9", "10"] },
+    { id: "c3", name: "Physics", type: "Honor", desc: "基础物理大纲", file: "Physics9_Core.pdf", cat: "物理类", grades: ["9"] },
+    { id: "c4", name: "AP Physics 1", type: "Advance", desc: "高阶物理力学选修", file: "APPhysics1_Intro.pdf", cat: "物理类", grades: ["9", "10"] },
+    { id: "c5", name: "语文 Literature 9", type: "Honor", desc: "平和AP部中国核心文学与传统文化基础", file: "Chinese_Lit9.pdf", cat: "人文社科类", grades: ["9"] },
+    { id: "c6", name: "Pre-AP English 1", type: "Honor", desc: "高级英语精读与批判性写作修辞", file: "PreAP_Eng1.pdf", cat: "人文社科类", grades: ["9"] },
+    { id: "c7", name: "Pre-AP World History and Geography", type: "Honor", desc: "世界历史与地理通识大纲说明", file: "WorldHistory9.pdf", cat: "人文社科类", grades: ["9"] },
+    { id: "c8", name: "Japanese Language", type: "Honor", desc: "公共选修多语种融合基础", file: "Japan_Basic.pdf", cat: "艺术与外语类", grades: ["9"] },
+    { id: "c9", name: "PE", type: "Regular", desc: "体育与健康全学年基础拓展", file: "PE_Guide.pdf", cat: "体育与健康类", grades: ["9", "10", "11", "12"] },
+    { id: "c10", name: "AP Calculus BC", type: "Advance", desc: "高等微积分BC核心大纲", file: "CalcBC_Advanced.pdf", cat: "数学类", grades: ["10", "11"] },
+    { id: "c11", name: "AP Physics C Mechanics", type: "Advance", desc: "基于微积分的高级AP物理C力学", file: "APPhys_C_Mech.pdf", cat: "物理类", grades: ["10", "11"] },
+    { id: "c12", name: "AP World History", type: "Advance", desc: "AP世界历史高级批判课程", file: "APWorldHistory_Guide.pdf", cat: "人文社科类", grades: ["10"] },
+    { id: "c13", name: "AP Statistics", type: "Advance", desc: "AP统计学专业基础方法库", file: "AP_Stats.pdf", cat: "数学类", grades: ["11", "12"] },
+    { id: "c14", name: "Linear Algebra", type: "Advance", desc: "高级大学数学基础选修线性代数", file: "Linear_Alg.pdf", cat: "数学类", grades: ["12"] }
+];
+
+let globalGpaMatrix = JSON.parse(localStorage.getItem('PH_GPA_MATRIX_V20')) || [
+    { letter: "A", gpa: 4.0, min: 93, max: 100 },
+    { letter: "A-", gpa: 3.7, min: 89, max: 92 },
+    { letter: "B+", gpa: 3.3, min: 85, max: 88 },
+    { letter: "B", gpa: 3.0, min: 81, max: 84 },
+    { letter: "B-", gpa: 2.7, min: 78, max: 80 },
+    { letter: "F", gpa: 0.0, min: 0, max: 77 }
+];
+
+let accountsDb = JSON.parse(localStorage.getItem('PH_ACCOUNTS_V20')) || [
+    { uid: "admin", pwd: "123", role: "admin", name: "教务处高老师" },
+    { uid: "202601", pwd: "123", role: "student", name: "测试平和学生", grade: "9", class: "1班", country: "美国", customCountry: "", targetUniv: "UC Berkeley", univLevel: "Top 30 顶尖名校" }
+];
+
+let globalAuthorityLocked = JSON.parse(localStorage.getItem('PH_GLOBAL_LOCKED_V20')) || false;
+let registrationRequests = JSON.parse(localStorage.getItem('PH_REG_REQ_V20')) || [];
+let courseChangeRequests = JSON.parse(localStorage.getItem('PH_CHG_REQ_V20')) || [];
+let officialScoresDb = JSON.parse(localStorage.getItem('PH_OFFICIAL_SCORES_V20')) || {}; 
+let studentCompetitionsDb = JSON.parse(localStorage.getItem('PH_COMP_DB_V20')) || {}; 
+let studentVolunteersDb = JSON.parse(localStorage.getItem('PH_VOL_DB_V20')) || {}; 
+let studentElectiveSelectionsDb = JSON.parse(localStorage.getItem('PH_ELECTIVE_DB_V20')) || {};
+
+let currentUser = null;
+let currentSelectedInspectUid = ""; 
+let currentlySelectedCourseModalObj = null; 
+let currentEditingCourseId = null; 
+
+window.onload = function() {
+    commitDataToStorage();
+    renderGpaMatrixConfigInputs();
+    document.getElementById('adminGlobalLockSelect').value = globalAuthorityLocked.toString();
+};
+
+function commitDataToStorage() {
+    localStorage.setItem('PH_GLOBAL_META_COURSES_V20', JSON.stringify(globalMetaCoursesDb));
+    localStorage.setItem('PH_GPA_MATRIX_V20', JSON.stringify(globalGpaMatrix));
+    localStorage.setItem('PH_ACCOUNTS_V20', JSON.stringify(accountsDb));
+    localStorage.setItem('PH_GLOBAL_LOCKED_V20', JSON.stringify(globalAuthorityLocked));
+    localStorage.setItem('PH_REG_REQ_V20', JSON.stringify(registrationRequests));
+    localStorage.setItem('PH_CHG_REQ_V20', JSON.stringify(courseChangeRequests));
+    localStorage.setItem('PH_OFFICIAL_SCORES_V20', JSON.stringify(officialScoresDb));
+    localStorage.setItem('PH_COMP_DB_V20', JSON.stringify(studentCompetitionsDb));
+    localStorage.setItem('PH_VOL_DB_V20', JSON.stringify(studentVolunteersDb));
+    localStorage.setItem('PH_ELECTIVE_DB_V20', JSON.stringify(studentElectiveSelectionsDb));
+    refreshBellBadgeCount();
+}
+
+function validateScoreBoundaryCheck(scoreStr) {
+    if(scoreStr === "") return true; 
+    let val = parseFloat(scoreStr);
+    if(isNaN(val) || val < 0 || val > 100) {
+        alert("❌ 分数输入范围必须在 0 - 100 之间。");
+        return false;
+    }
+    return true;
+}
+
+function toggleGpaConfigPanelView() {
+    let p = document.getElementById('gpaConfigPanelBox');
+    p.style.display = (p.style.display === 'block') ? 'none' : 'block';
+}
+
+function renderGpaMatrixConfigInputs() {
+    let container = document.getElementById('gpaMatrixInputsContainer');
+    container.innerHTML = "";
+    globalGpaMatrix.forEach((m, idx) => {
+        container.innerHTML += `
+            <div style="display:grid; grid-template-columns: 50px 70px 1fr 1fr; gap:5px; align-items:center;">
+                <b style="color:var(--accent);">${m.letter}</b>
+                <span style="color:var(--text-muted);">GPA:${m.gpa}</span>
+                <input type="number" id="gpaMinInput_${idx}" value="${m.min}" style="padding:2px; background:#000; color:#fff;">
+                <input type="number" id="gpaMaxInput_${idx}" value="${m.max}" style="padding:2px; background:#000; color:#fff;">
+            </div>`;
+    });
+}
+
+function saveGpaMatrixSettingsFromUi() {
+    let isSuccess = true; let tempMatrix = [];
+    globalGpaMatrix.forEach((m, idx) => {
+        let minV = parseInt(document.getElementById(`gpaMinInput_${idx}`).value);
+        let maxV = parseInt(document.getElementById(`gpaMaxInput_${idx}`).value);
+        if(isNaN(minV) || isNaN(maxV) || minV < 0 || minV > 100 || maxV < 0 || maxV > 100) isSuccess = false;
+        tempMatrix.push({ letter: m.letter, gpa: m.gpa, min: minV, max: maxV });
+    });
+    if(!isSuccess) return alert("❌ 边界错误：分值必须在 0 - 100 之间。");
+    globalGpaMatrix = tempMatrix; commitDataToStorage();
+    alert("🎯 GPA 分数等第段区间映射保存成功！");
+    toggleGpaConfigPanelView();
+    if(currentUser && currentUser.role === 'student') refreshCourseGridAndGpa();
+}
+
+function convertScoreToGpaObj(score) {
+    if(score === undefined || score === null || score === "") return { gpa: null, letter: "--" };
+    let parsed = parseFloat(score);
+    let target = globalGpaMatrix.find(m => parsed >= m.min && parsed <= m.max);
+    return target ? target : { gpa: 0.0, letter: "F" };
+}
+
+function executeLoginAuth() {
+    let uid = document.getElementById('loginUid').value.trim();
+    let pwd = document.getElementById('loginPwd').value.trim();
+    if(!uid || !pwd) return alert("⚠️ 请输入完整登录字段。");
+
+    let matched = accountsDb.find(u => u.uid === uid && u.pwd === pwd);
+    if(!matched) return alert("❌ 账户UID或认证密码不匹配。");
+
+    currentUser = matched;
+    document.getElementById('gatewayPanel').style.display = "none";
+    document.getElementById('mainHeader').style.display = "flex";
+    document.getElementById('systemWorkspace').style.display = "grid";
+    document.getElementById('welcomeUserText').innerText = `👋 ${currentUser.name} (${currentUser.uid})`;
+
+    let badge = document.getElementById('roleBadge');
+    if(currentUser.role === 'admin') {
+        badge.innerText = "教务管理员"; badge.className = "role-tag admin";
+        document.getElementById('teacherGpaSettingLink').style.display = "inline";
+        document.getElementById('adminBellBtn').style.display = "flex";
+        document.getElementById('studentRootBox').style.display = "none";
+        document.getElementById('adminExclusiveDashboard').style.display = "block";
+        document.getElementById('adminInspectFullscreenPage').style.display = "none";
+        renderAdminCourseManageList(); renderAdminStudentLookupList();
+    } else {
+        badge.innerText = "平和AP学子"; badge.className = "role-tag student";
+        document.getElementById('teacherGpaSettingLink').style.display = "none";
+        document.getElementById('adminBellBtn').style.display = "none";
+        document.getElementById('studentRootBox').style.display = "block";
+        document.getElementById('adminExclusiveDashboard').style.display = "none";
+        document.getElementById('adminInspectFullscreenPage').style.display = "none";
+        document.getElementById('viewGradeSelector').value = currentUser.grade;
+        
+        // 初始化个人档案输入框数据
+        document.getElementById('studentProfileGradeField').value = currentUser.grade;
+        document.getElementById('studentProfileClassField').value = currentUser.class || "";
+        document.getElementById('studentProfileCountrySelect').value = currentUser.country || "美国";
+        document.getElementById('studentProfileCustomCountry').value = currentUser.customCountry || "";
+        document.getElementById('studentProfileTargetUniv').value = currentUser.targetUniv || "";
+        document.getElementById('studentProfileUnivLevel').value = currentUser.univLevel || "Top 30 顶尖名校";
+        toggleCustomCountryField();
+
+        switchStudentPage(1); initStudentElectiveSelectors(); refreshCourseGridAndGpa();
+    }
+}
+
+function executeLogout() {
+    currentUser = null;
+    document.getElementById('mainHeader').style.display = "none";
+    document.getElementById('systemWorkspace').style.display = "none";
+    document.getElementById('gatewayPanel').style.display = "flex";
+    switchGatewayView(false);
+}
+
+function switchGatewayView(showRegister) {
+    document.getElementById('loginFormView').style.display = showRegister ? "none" : "flex";
+    document.getElementById('registerFormView').style.display = showRegister ? "flex" : "none";
+}
+
+function executeRegisterSubmit() {
+    let rUid = document.getElementById('regUid').value.trim();
+    let rName = document.getElementById('regName').value.trim();
+    let rClass = document.getElementById('regClass').value.trim();
+    let rPwd = document.getElementById('regPwd').value.trim();
+    let rGrade = document.getElementById('regGrade').value;
+    if(!rUid || !rName || !rPwd || !rClass) return alert("❌ 注册信息未填写完整！");
+    registrationRequests.push({ uid: rUid, name: rName, class: rClass, pwd: rPwd, grade: rGrade });
+    commitDataToStorage(); alert("🚀 学籍开通申请已进入教务流！");
+    switchGatewayView(false);
+}
+
+function toggleCustomCountryField() {
+    let isOther = document.getElementById('studentProfileCountrySelect').value === '其他';
+    document.getElementById('customCountryFormItem').style.display = isOther ? "block" : "none";
+}
+
+function switchStudentPage(pageIndex) {
+    for(let i=1; i<=4; i++) {
+        document.getElementById(`studentPageView${i}`).classList.remove('active');
+        document.getElementById(`btnTab${i}`).classList.remove('active');
+    }
+    document.getElementById(`studentPageView${pageIndex}`).classList.add('active');
+    document.getElementById(`btnTab${pageIndex}`).classList.add('active');
+
+    if(pageIndex === 2) { refreshStudentActivityTables(); applyGlobalLockUiEffect(); }
+    if(pageIndex === 3) renderGlobalLibrary('TOTAL'); // 图书馆默认直接渲染全库Total模式
+}
+
+function applyGlobalLockUiEffect() {
+    let isLocked = globalAuthorityLocked;
+    document.getElementById('studentProfileGradeField').disabled = isLocked;
+    document.getElementById('studentProfileClassField').disabled = isLocked;
+    document.getElementById('studentProfileCountrySelect').disabled = isLocked;
+    document.getElementById('studentProfileCustomCountry').disabled = isLocked;
+    document.getElementById('studentProfileTargetUniv').disabled = isLocked;
+    document.getElementById('studentProfileUnivLevel').disabled = isLocked;
+    document.getElementById('studentProfileSaveBtn').disabled = isLocked;
+
+    document.getElementById('compNameSelect').disabled = isLocked;
+    document.getElementById('customCompName').disabled = isLocked;
+    document.getElementById('compAward').disabled = isLocked;
+    document.getElementById('compBtn1').disabled = isLocked;
+    document.getElementById('compBtn2').disabled = isLocked;
+}
+
+function executeSaveStudentProfile() {
+    if(globalAuthorityLocked) return alert("❌ 更改失败：教务处已锁死当前权限修改窗口。");
+    currentUser.grade = document.getElementById('studentProfileGradeField').value;
+    currentUser.class = document.getElementById('studentProfileClassField').value.trim();
+    currentUser.country = document.getElementById('studentProfileCountrySelect').value;
+    currentUser.customCountry = document.getElementById('studentProfileCustomCountry').value.trim();
+    currentUser.targetUniv = document.getElementById('studentProfileTargetUniv').value.trim();
+    currentUser.univLevel = document.getElementById('studentProfileUnivLevel').value;
+    
+    let idx = accountsDb.findIndex(u => u.uid === currentUser.uid);
+    if(idx !== -1) accountsDb[idx] = currentUser;
+    
+    commitDataToStorage();
+    document.getElementById('viewGradeSelector').value = currentUser.grade;
+    alert("✨ 个人留学学籍目标档案保存成功！");
+    refreshCourseGridAndGpa();
+}
+
+function initStudentElectiveSelectors() {
+    let g = currentUser.grade;
+    let selA = document.getElementById('studentSelectElectiveA');
+    let selB = document.getElementById('studentSelectElectiveB');
+    selA.innerHTML = ""; selB.innerHTML = "";
+
+    globalMetaCoursesDb.forEach(c => {
+        if(c.grades.includes(g)) {
+            if(c.cat === "数学类") selA.innerHTML += `<option value="${c.id}">[数学] ${c.name}</option>`;
+            if(c.cat === "物理类") selB.innerHTML += `<option value="${c.id}">[物理] ${c.name}</option>`;
+            if(c.cat === "人文社科类") selA.innerHTML += `<option value="${c.id}">[人文] ${c.name}</option>`;
+            if(c.cat === "艺术与外语类") selB.innerHTML += `<option value="${c.id}">[艺术] ${c.name}</option>`;
+        }
+    });
+
+    let record = studentElectiveSelectionsDb[currentUser.uid] || { locked: false, electiveA: "", electiveB: "", reqUnlock: false };
+    if(record.electiveA) selA.value = record.electiveA;
+    if(record.electiveB) selB.value = record.electiveB;
+
+    let btnSubmit = document.getElementById('btnLockElectiveSubmit');
+    let warningBox = document.getElementById('globalLockWarningBox');
+
+    if(globalAuthorityLocked) {
+        selA.disabled = true; selB.disabled = true; btnSubmit.disabled = true;
+        warningBox.style.display = "block"; btnSubmit.innerText = "🔒 行政全局锁死中";
+    } else {
+        warningBox.style.display = "none";
+        if(record.locked) {
+            selA.disabled = true; selB.disabled = true;
+            document.getElementById('electiveLockStateBadge').innerText = "🔒 方案已锁定";
+            if(record.reqUnlock) { btnSubmit.innerText = "⏳ 申请解锁已呈报，请等待老师处理..."; btnSubmit.disabled = true; }
+            else { btnSubmit.innerText = "向教务系统申请解锁重新修改选课"; btnSubmit.className="btn btn-danger"; btnSubmit.disabled = false; }
+        } else {
+            selA.disabled = false; selB.disabled = false;
+            document.getElementById('electiveLockStateBadge').innerText = "✍️ 允许自由选配";
+            btnSubmit.innerText = "🔒 确认并锁定选修课选课方案"; btnSubmit.className = "btn btn-success"; btnSubmit.disabled = false;
+        }
+    }
+}
+
+function executeLockStudentElectives() {
+    if(globalAuthorityLocked) return alert("❌ 当前全局已锁。");
+    let record = studentElectiveSelectionsDb[currentUser.uid] || { locked: false, electiveA: "", electiveB: "", reqUnlock: false };
+    if(record.locked) {
+        record.reqUnlock = true; studentElectiveSelectionsDb[currentUser.uid] = record; commitDataToStorage();
+        alert("🚨 解锁申请已呈报。"); initStudentElectiveSelectors(); return;
+    }
+    if(!confirm("确定锁定分类选修方案吗？")) return;
+    studentElectiveSelectionsDb[currentUser.uid] = {
+        locked: true, electiveA: document.getElementById('studentSelectElectiveA').value, electiveB: document.getElementById('studentSelectElectiveB').value, reqUnlock: false
+    };
+    commitDataToStorage(); alert("✨ 选修大纲方案锁死完毕。");
+    initStudentElectiveSelectors(); refreshCourseGridAndGpa();
+}
+
+function previewElectiveSelection() {
+    if(!(studentElectiveSelectionsDb[currentUser.uid] || {}).locked) refreshCourseGridAndGpa();
+}
+
+function refreshCourseGridAndGpa() {
+    let targetGrade = document.getElementById('viewGradeSelector').value;
+    let container = document.getElementById('schoolCourseListContainer'); container.innerHTML = "";
+    let activeList = [];
+
+    globalMetaCoursesDb.forEach(c => {
+        if(c.grades.includes(targetGrade)) {
+            if(targetGrade === "9") {
+                if(c.name === "Pre-AP Algebra 2" || c.name === "Physics" || c.name.includes("语文") || c.name === "Pre-AP English 1" || c.name === "PE") {
+                    activeList.push({ ...c, isCompulsory: true });
+                } else {
+                    let record = studentElectiveSelectionsDb[currentUser.uid] || {};
+                    if(record.electiveA === c.id || record.electiveB === c.id) activeList.push({ ...c, isCompulsory: false });
+                }
+            } else { activeList.push({ ...c, isCompulsory: true }); }
+        }
+    });
+
+    let sumU = 0; let sumW = 0; let count = 0;
+    activeList.forEach(c => {
+        let score = officialScoresDb[`${currentUser.uid}_${targetGrade}_${c.id}`];
+        let gpaObj = convertScoreToGpaObj(score);
+        if(gpaObj.gpa !== null) {
+            sumU += gpaObj.gpa;
+            let bonus = (c.type=='Advance') ? 1.0 : ((c.type=='Honor')? 0.5: 0.0);
+            sumW += (gpaObj.gpa + bonus); count++;
+        }
+        let scoreHtml = (score !== undefined) ? `<b style="color:var(--success); font-size:1.1rem;">${score}</b>分 (${gpaObj.letter})` : "<span style='color:var(--text-muted);'>尚未录分</span>";
+
+        let card = document.createElement('div');
+        card.className = `course-card-v16 ${!c.isCompulsory?'elective-type':''}`;
+        card.innerHTML = `
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+                <div>
+                    <span style="font-weight:bold; color:#fff; font-size:0.95rem;">${c.name}</span>
+                    <div style="font-size:0.75rem; margin-top:2px;">所属栏目：<b style="color:var(--accent);">${c.cat}</b> | 性质：${c.isCompulsory?'指定必修':'选修'}</div>
+                </div>
+                <div>${scoreHtml}</div>
+            </div>`;
+        card.onclick = function() { openCourseDetailActionModal(c, c.cat, true); };
+        container.appendChild(card);
+    });
+
+    if(count > 0) {
+        document.getElementById('realUnweightedGpaBox').innerText = (sumU / count).toFixed(2);
+        document.getElementById('realWeightedGpaBox').innerText = (sumW / count).toFixed(2);
+    } else {
+        document.getElementById('realUnweightedGpaBox').innerText = "--"; document.getElementById('realWeightedGpaBox').innerText = "--";
+    }
+}
+
+function openCourseDetailActionModal(courseObj, catName, isStudentSide) {
+    currentlySelectedCourseModalObj = courseObj;
+    document.getElementById('modalTargetCourseName').innerText = courseObj.name;
+    document.getElementById('modalTargetCourseCat').innerText = catName;
+    document.getElementById('modalTargetCourseDesc').innerText = courseObj.desc || "暂无大纲核心描述";
+    document.getElementById('modalTargetCourseFile').innerText = courseObj.file || "未附加指导大纲文件";
+    document.getElementById('studentCourseChangeApplicationZone').style.display = isStudentSide ? "block" : "none";
+    document.getElementById('courseDetailActionModal').style.display = "flex";
+}
+
+function executeSubmitCourseChangeApp() {
+    let reason = document.getElementById('courseChangeReasonInput').value.trim();
+    if(!reason) return alert("❌ 调换课理由说明必填！");
+    courseChangeRequests.push({
+        studentUid: currentUser.uid, studentName: currentUser.name, courseName: currentlySelectedCourseModalObj.name, reason: reason
+    });
+    commitDataToStorage(); alert("🚀 换课诉求已递交！");
+    document.getElementById('courseDetailActionModal').style.display = 'none';
+}
+
+function executeSaveCompetition(isUpload) {
+    if(globalAuthorityLocked) return alert("❌ 已锁定");
+    let nameSel = document.getElementById('compNameSelect').value;
+    let finalName = (nameSel === '其他') ? document.getElementById('customCompName').value.trim() : nameSel;
+    let award = document.getElementById('compAward').value.trim();
+    if(!finalName || !award) return alert("❌ 字段不能为空！");
+
+    if(!studentCompetitionsDb[currentUser.uid]) studentCompetitionsDb[currentUser.uid] = [];
+    let list = studentCompetitionsDb[currentUser.uid];
+    let editIdx = document.getElementById('editCompIndex').value;
+    let itemObj = { name: finalName, award: award, status: isUpload ? "保存并上传" : "本地暂存" };
+
+    if(editIdx !== "") list[parseInt(editIdx)] = itemObj; else list.push(itemObj);
+    commitDataToStorage(); clearCompForm(); refreshStudentActivityTables();
+}
+
+function deleteCompetitionItem(idx) {
+    if(globalAuthorityLocked) return alert("❌ 已锁定");
+    if(confirm("确定彻底删除吗？")) { studentCompetitionsDb[currentUser.uid].splice(idx, 1); commitDataToStorage(); refreshStudentActivityTables(); }
+}
+
+function enterEditCompetitionMode(idx) {
+    if(globalAuthorityLocked) return alert("❌ 已锁定");
+    let item = studentCompetitionsDb[currentUser.uid][idx];
+    document.getElementById('editCompIndex').value = idx;
+    document.getElementById('compAward').value = item.award;
+    if(item.name.includes("数学") || item.name.includes("物理") || item.name.includes("化学")) {
+        document.getElementById('compNameSelect').value = item.name;
+        document.getElementById('customCompFormItem').style.display = "none";
+    } else {
+        document.getElementById('compNameSelect').value = "其他";
+        document.getElementById('customCompFormItem').style.display = "block";
+        document.getElementById('customCompName').value = item.name;
+    }
+    document.getElementById('compEditCancelBtnBox').style.display = "block";
+}
+
+function clearCompForm() {
+    document.getElementById('editCompIndex').value = ""; document.getElementById('compAward').value = ""; document.getElementById('customCompName').value = "";
+    document.getElementById('compEditCancelBtnBox').style.display = "none";
+}
+
+function executeSaveVolunteer(isUpload) {
+    if(globalAuthorityLocked) return alert("❌ 已锁定");
+    let place = document.getElementById('volPlace').value.trim();
+    let hoursStr = document.getElementById('volHours').value.trim();
+    let desc = document.getElementById('volDesc').value.trim();
+    if(!place || !hoursStr) return alert("❌ 工时不可为空");
+
+    if(!studentVolunteersDb[currentUser.uid]) studentVolunteersDb[currentUser.uid] = [];
+    let list = studentVolunteersDb[currentUser.uid];
+    let editIdx = document.getElementById('editVolIndex').value;
+    let itemObj = { place, hours: parseFloat(hoursStr), desc, status: isUpload ? "保存并上传" : "本地暂存" };
+
+    if(editIdx !== "") list[parseInt(editIdx)] = itemObj; else list.push(itemObj);
+    commitDataToStorage(); clearVolForm(); refreshStudentActivityTables();
+}
+
+function deleteVolunteerItem(idx) {
+    if(globalAuthorityLocked) return alert("❌ 已锁定");
+    if(confirm("确定删除活动记录吗？")) { studentVolunteersDb[currentUser.uid].splice(idx, 1); commitDataToStorage(); refreshStudentActivityTables(); }
+}
+
+function enterEditVolunteerMode(idx) {
+    if(globalAuthorityLocked) return alert("❌ 已锁定");
+    let item = studentVolunteersDb[currentUser.uid][idx];
+    document.getElementById('editVolIndex').value = idx;
+    document.getElementById('volPlace').value = item.place;
+    document.getElementById('volHours').value = item.hours;
+    document.getElementById('volDesc').value = item.desc || "";
+    document.getElementById('volEditCancelBtnBox').style.display = "block";
+}
+
+function clearVolForm() {
+    document.getElementById('editVolIndex').value = ""; document.getElementById('volPlace').value = ""; document.getElementById('volHours').value = ""; document.getElementById('volDesc').value = "";
+    document.getElementById('volEditCancelBtnBox').style.display = "none";
+}
+
+function refreshStudentActivityTables() {
+    let uid = currentUser.uid;
+    let compTbody = document.getElementById('competitionRecordsTbody'); compTbody.innerHTML = "";
+    (studentCompetitionsDb[uid] || []).forEach((c, i) => {
+        let color = (c.status === '本地暂存') ? '#3b82f6' : '#10b981';
+        compTbody.innerHTML += `<tr><td><b>${c.name}</b></td><td>${c.award}</td><td><span style="color:${color}; font-weight:bold;">${c.status}</span></td><td><button class="btn btn-primary" style="padding:1px 5px; font-size:0.7rem;" onclick="enterEditCompetitionMode(${i})">改</button> <button class="btn btn-danger" style="padding:1px 5px; font-size:0.7rem;" onclick="deleteCompetitionItem(${i})">删</button></td></tr>`;
+    });
+
+    let volTbody = document.getElementById('volunteerRecordsTbody'); volTbody.innerHTML = "";
+    (studentVolunteersDb[uid] || []).forEach((v, i) => {
+        let color = (v.status === '本地暂存') ? '#3b82f6' : '#10b981';
+        volTbody.innerHTML += `<tr><td><b>${v.place}</b></td><td>${v.hours}H</td><td><span style="color:${color}; font-weight:bold;">${v.status}</span></td><td><button class="btn btn-primary" style="padding:1px 5px; font-size:0.7rem;" onclick="enterEditVolunteerMode(${i})">改</button> <button class="btn btn-danger" style="padding:1px 5px; font-size:0.7rem;" onclick="deleteVolunteerItem(${i})">删</button></td></tr>`;
+    });
+}
+
+// 升级版数字图书馆：引入 TOTAL 全库合并通览大模式
+function renderGlobalLibrary(gradeStr) {
+    let container = document.getElementById('globalLibraryFlexContainer'); container.innerHTML = "";
+    let cats = ["数学类", "物理类", "人文社科类", "艺术与外语类", "体育与健康类"];
+
+    cats.forEach(catName => {
+        let box = document.createElement('div');
+        box.style.background = "rgba(255,255,255,0.01)"; box.style.border = "1px solid var(--border)"; box.style.padding = "10px"; box.style.borderRadius = "8px";
+        box.innerHTML = `<h4 style="color:var(--accent); border-bottom:1px solid var(--border); padding-bottom:3px; margin-bottom:8px;">📌 ${catName}</h4>`;
+        
+        let hasCourse = false;
+        globalMetaCoursesDb.forEach(c => {
+            // 如果是TOTAL模式，则无视年级直接平铺出所有匹配大纲
+            let matchGrade = (gradeStr === 'TOTAL') || c.grades.includes(gradeStr);
+            if(c.cat === catName && matchGrade) {
+                hasCourse = true;
+                let item = document.createElement('div');
+                item.style.padding = "6px"; item.style.background = "var(--bg-base)"; item.style.border = "1px solid var(--border)"; item.style.margin = "4px 0"; item.style.borderRadius = "4px"; item.style.cursor = "pointer";
+                let tag = gradeStr === 'TOTAL' ? ` <span style="font-size:0.7rem; color:var(--primary);">(${c.grades.map(g=>'G'+g).join('/')})</span>` : '';
+                item.innerHTML = `<b>${c.name}</b>${tag}`;
+                item.onclick = function() { openCourseDetailActionModal(c, catName, false); };
+                box.appendChild(item);
+            }
+        });
+        if(!hasCourse) box.innerHTML += `<p style="color:var(--text-muted); font-style:italic;">暂无开课记录</p>`;
+        container.appendChild(box);
+    });
+}
+
+// 界面4：AI 智能选课与竞赛大纲推荐算法逻辑
+function executeGenerateAiRecommendations() {
+    let major = document.getElementById('apiRecommendMajorSelect').value;
+    let country = currentUser.country || "美国";
+    let uLevel = currentUser.univLevel || "Top 30 名校";
+    
+    let highUl = document.getElementById('apiRecHighList');
+    let normUl = document.getElementById('apiRecNormalList');
+    let compUl = document.getElementById('apiRecCompList');
+    
+    highUl.innerHTML = ""; normUl.innerHTML = ""; compUl.innerHTML = "";
+    
+    if(major === 'STEM') {
+        highUl.innerHTML = `<li>🚀 AP Calculus BC (名校高含金量必修)</li><li>🚀 AP Physics C Mechanics (强推理工向专业)</li>`;
+        normUl.innerHTML = `<li>• Pre-AP Algebra 2</li><li>• Physics / Chemistry 9</li>`;
+        compUl.innerHTML = `<li>🏆 AMC 10/12 国际数学竞赛 (冲刺 ${uLevel} 必备核心)</li><li>🏆 Physics Bowl 物理碗高阶赛</li><li>🏆 HiMCM 国际高中生数学建模</li>`;
+    } else if(major === 'Econ') {
+        highUl.innerHTML = `<li>🚀 AP Statistics (大数据与商科核心推荐)</li><li>🚀 AP Calculus BC / AP Precalculus</li>`;
+        normUl.innerHTML = `<li>• Pre-AP World History</li><li>• Pre-AP English 1</li>`;
+        compUl.innerHTML = `<li>🏆 IEO / NEC 国际经济学挑战赛</li><li>🏆 HiMCM 建模大赛 (对标 ${country} 申请极具说服力)</li>`;
+    } else {
+        highUl.innerHTML = `<li>🚀 AP World History (深度人文社科必备)</li><li>🚀 AP English Language</li>`;
+        normUl.innerHTML = `<li>• 语文 Literature 9</li><li>• Pre-AP World History and Geography</li>`;
+        compUl.innerHTML = `<li>🏆 John Locke 约翰洛克论文竞赛</li><li>🏆 脑科学大赛 Brain Bee (心理学/社科方向强推)</li>`;
+    }
+    
+    document.getElementById('apiResultWrapper').style.display = "grid";
+}
+
+function openStageGpaSandboxModal() { document.getElementById('stageGpaSandboxModal').style.display = "flex"; renderSandboxRows(); }
+function closeStageGpaSandboxModal() { document.getElementById('stageGpaSandboxModal').style.display = "none"; }
+
+function renderSandboxRows() {
+    let tbody = document.getElementById('sandboxCourseRowsTbody'); tbody.innerHTML = "";
+    let savedSandbox = JSON.parse(localStorage.getItem(`SANDBOX_${currentUser.uid}`)) || [];
+    savedSandbox.forEach((row, idx) => {
+        tbody.innerHTML += `
+            <tr>
+                <td><input type="text" value="${row.name}" id="sandName_${idx}" oninput="syncSandboxDataInMemory()"></td>
+                <td>
+                    <select id="sandType_${idx}" onchange="syncSandboxDataInMemory()">
+                        <option value="Advance" ${row.type==='Advance'?'selected':''}>AP高级 (W+1.0)</option>
+                        <option value="Honor" ${row.type==='Honor'?'selected':''}>Honor荣誉 (W+0.5)</option>
+                        <option value="Regular" ${row.type==='Regular'?'selected':''}>Regular基础 (W+0.0)</option>
+                    </select>
+                </td>
+                <td><input type="number" value="${row.score}" id="sandScore_${idx}" oninput="executeSandboxRowBoundaryBlurCheck(${idx})" style="width:80px;"></td>
+                <td><button class="btn btn-danger" style="padding:2px 6px;" onclick="removeSandboxRow(${idx})">移除</button></td>
+            </tr>`;
+    });
+    calculateSandboxGpaEngine();
+}
+
+function executeSandboxRowBoundaryBlurCheck(idx) {
+    let inputEl = document.getElementById(`sandScore_${idx}`);
+    if(inputEl && !validateScoreBoundaryCheck(inputEl.value)) inputEl.value = "";
+    syncSandboxDataInMemory();
+}
+
+function loadCurrentEnrolledCoursesToSandbox() {
+    let targetGrade = currentUser.grade; let currentSandbox = [];
+    globalMetaCoursesDb.forEach(c => { if(c.grades.includes(targetGrade)) { currentSandbox.push({ name: c.name, type: c.type, score: "" }); } });
+    localStorage.setItem(`SANDBOX_${currentUser.uid}`, JSON.stringify(currentSandbox)); renderSandboxRows();
+}
+
+function addNewRowToSandbox(name="", type="Advance", score="") {
+    let savedSandbox = JSON.parse(localStorage.getItem(`SANDBOX_${currentUser.uid}`)) || [];
+    savedSandbox.push({ name, type, score });
+    localStorage.setItem(`SANDBOX_${currentUser.uid}`, JSON.stringify(savedSandbox)); renderSandboxRows();
+}
+
+function syncSandboxDataInMemory() {
+    let savedSandbox = JSON.parse(localStorage.getItem(`SANDBOX_${currentUser.uid}`)) || [];
+    savedSandbox.forEach((row, idx) => {
+        let nameEl = document.getElementById(`sandName_${idx}`); let typeEl = document.getElementById(`sandType_${idx}`); let scoreEl = document.getElementById(`sandScore_${idx}`);
+        if(nameEl && typeEl && scoreEl) { savedSandbox[idx].name = nameEl.value; savedSandbox[idx].type = typeEl.value; savedSandbox[idx].score = scoreEl.value; }
+    });
+    localStorage.setItem(`SANDBOX_${currentUser.uid}`, JSON.stringify(savedSandbox)); calculateSandboxGpaEngine();
+}
+
+function removeSandboxRow(index) {
+    let savedSandbox = JSON.parse(localStorage.getItem(`SANDBOX_${currentUser.uid}`)) || [];
+    savedSandbox.splice(index, 1); localStorage.setItem(`SANDBOX_${currentUser.uid}`, JSON.stringify(savedSandbox)); renderSandboxRows();
+}
+
+function calculateSandboxGpaEngine() {
+    let savedSandbox = JSON.parse(localStorage.getItem(`SANDBOX_${currentUser.uid}`)) || [];
+    let sumU = 0; let sumW = 0; let count = 0;
+    savedSandbox.forEach(row => {
+        if(row.score !== "") {
+            let gpaObj = convertScoreToGpaObj(row.score); sumU += gpaObj.gpa;
+            let bonus = (row.type === 'Advance') ? 1.0 : ((row.type === 'Honor') ? 0.5 : 0.0);
+            sumW += (gpaObj.gpa + bonus); count++;
+        }
+    });
+    if(count > 0) {
+        document.getElementById('sandboxUnweightedResult').innerText = (sumU / count).toFixed(2);
+        document.getElementById('sandboxWeightedResult').innerText = (sumW / count).toFixed(2);
+    } else {
+        document.getElementById('sandboxUnweightedResult').innerText = "0.00"; document.getElementById('sandboxWeightedResult').innerText = "0.00";
+    }
+}
+function triggerClearSandboxConfirm() { if(confirm("确定清空推演沙盒吗？")) { localStorage.removeItem(`SANDBOX_${currentUser.uid}`); renderSandboxRows(); } }
+
+function renderAdminCourseManageList() {
+    let keyword = document.getElementById('searchCourseKeyword').value.trim().toLowerCase();
+    let container = document.getElementById('adminCourseManageListContainer'); container.innerHTML = "";
+
+    let filteredList = globalMetaCoursesDb.filter(c => {
+        if(keyword === "") return true;
+        let gradeLabels = c.grades.map(g => {
+            if(g==="9") return "g9预高"; if(g==="10") return "g10高一"; if(g==="11") return "g11高二"; return "g12高三";
+        }).join(" ");
+        return c.name.toLowerCase().includes(keyword) || c.cat.toLowerCase().includes(keyword) || gradeLabels.includes(keyword);
+    });
+
+    if(filteredList.length === 0) {
+        container.innerHTML = `<div style="padding:15px; text-align:center; color:var(--text-muted);">未找到匹配学科</div>`; return;
+    }
+
+    filteredList.forEach(c => {
+        let typeBadge = c.type === 'Advance' ? 'AP' : (c.type === 'Honor' ? 'Honor' : 'Regular');
+        let gradesDisplay = c.grades.map(g => `G${g}`).join("/");
+        container.innerHTML += `
+            <div class="admin-course-item">
+                <div>
+                    <b style="color:#fff; font-size:0.9rem;">${c.name}</b> 
+                    <span style="font-size:0.75rem; margin-left:6px; color:var(--accent);">[${c.cat} | ${gradesDisplay} | ${typeBadge}]</span>
+                </div>
+                <div style="display:flex; gap:6px;">
+                    <button class="btn btn-primary" style="padding:4px 10px; font-size:0.75rem;" onclick="enterCourseEditMode('${c.id}')">✍️ 修改</button>
+                    <button class="btn btn-danger" style="padding:4px 10px; font-size:0.75rem;" onclick="executeAdminDeleteMetaCourse('${c.id}')">❌ 下架</button>
+                </div>
+            </div>`;
+    });
+}
+
+function enterCourseEditMode(courseId) {
+    let match = globalMetaCoursesDb.find(c => c.id === courseId); if(!match) return;
+    currentEditingCourseId = courseId;
+    document.getElementById('courseFormModeTitle').innerText = `正在编辑: [${match.name}]`;
+    document.getElementById('adminNewCourseCat').value = match.cat;
+    document.getElementById('metaCourseName').value = match.name;
+    document.getElementById('metaCourseType').value = match.type || "Advance";
+    document.getElementById('metaCourseDesc').value = match.desc || "";
+    document.getElementById('metaCourseFileSimulateName').value = match.file || "";
+    let checkboxes = document.getElementsByName('adminCourseTargetGrades');
+    checkboxes.forEach(cb => { cb.checked = match.grades.includes(cb.value); });
+    document.getElementById('btnCancelEditCourseMode').style.display = "inline-block";
+}
+
+function exitCourseEditMode() {
+    currentEditingCourseId = null; document.getElementById('courseFormModeTitle').innerText = "新增课程模式";
+    document.getElementById('metaCourseName').value = ""; document.getElementById('metaCourseDesc').value = ""; document.getElementById('metaCourseFileSimulateName').value = "";
+    let checkboxes = document.getElementsByName('adminCourseTargetGrades'); checkboxes.forEach(cb => cb.checked = false);
+    document.getElementById('btnCancelEditCourseMode').style.display = "none";
+}
+
+function executeAdminSaveMetaCourseInfo() {
+    let cat = document.getElementById('adminNewCourseCat').value;
+    let name = document.getElementById('metaCourseName').value.trim();
+    let type = document.getElementById('metaCourseType').value;
+    let desc = document.getElementById('metaCourseDesc').value.trim();
+    let file = document.getElementById('metaCourseFileSimulateName').value.trim() || "Syllabus_Attachment.pdf";
+    let checkboxes = document.getElementsByName('adminCourseTargetGrades');
+    let selectedGrades = []; checkboxes.forEach(cb => { if(cb.checked) selectedGrades.push(cb.value); });
+
+    if(!name) return alert("❌ 学科完整名称不能为空！");
+    if(selectedGrades.length === 0) return alert("❌ 请至少勾选一个目标年级！");
+
+    if(currentEditingCourseId) {
+        let match = globalMetaCoursesDb.find(c => c.id === currentEditingCourseId);
+        if(match) { match.cat = cat; match.name = name; match.type = type; match.desc = desc; match.file = file; match.grades = selectedGrades; alert("✨ 成功修改学科！"); }
+    } else {
+        globalMetaCoursesDb.push({ id: "c_" + Date.now(), name, type, desc, file, cat, grades: selectedGrades });
+        alert("✨ 成功增开全新科目！");
+    }
+    commitDataToStorage(); exitCourseEditMode(); renderAdminCourseManageList();
+}
+
+function executeAdminDeleteMetaCourse(courseId) {
+    if(!confirm(`⚠️ 确定下架该学科大纲吗？`)) return;
+    let idx = globalMetaCoursesDb.findIndex(c => c.id === courseId);
+    if(idx !== -1) { globalMetaCoursesDb.splice(idx, 1); commitDataToStorage(); if(currentEditingCourseId === courseId) exitCourseEditMode(); renderAdminCourseManageList(); }
+}
+
+function executeToggleGlobalLockSwitch() {
+    globalAuthorityLocked = (document.getElementById('adminGlobalLockSelect').value === "true");
+    commitDataToStorage(); alert(`📢 权限锁变更 → [${globalAuthorityLocked ? '🔒 强行全面锁死学生编辑' : '🔓 允许学生自由调整'}]`);
+}
+
+function renderAdminStudentLookupList() {
+    let tbody = document.getElementById('adminStudentLookupTbody'); tbody.innerHTML = "";
+    let sUid = document.getElementById('searchUid').value.trim().toLowerCase();
+    let sName = document.getElementById('searchName').value.trim().toLowerCase();
+    let sGrade = document.getElementById('searchGrade').value;
+    let sClass = document.getElementById('searchClass').value.trim().toLowerCase();
+
+    let filteredStudents = accountsDb.filter(u => {
+        if(u.role !== 'student') return false;
+        return (sUid === "" || u.uid.toLowerCase().includes(sUid)) && (sName === "" || u.name.toLowerCase().includes(sName)) && (sGrade === "" || u.grade === sGrade) && (sClass === "" || (u.class && u.class.toLowerCase().includes(sClass)));
+    });
+
+    if(filteredStudents.length === 0) { tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; color:var(--text-muted);">未找到学籍记录</td></tr>`; return; }
+
+    filteredStudents.forEach(s => {
+        let clsDisplay = s.class || "--";
+        let gradeName = s.grade === "9" ? "G9" : s.grade === "10" ? "G10" : s.grade === "11" ? "G11" : "G12";
+        tbody.innerHTML += `
+            <tr>
+                <td><code>${s.uid}</code></td>
+                <td><b>${s.name}</b></td>
+                <td>${gradeName}</td>
+                <td>${clsDisplay}</td>
+                <td><button class="btn btn-accent" style="padding:4px 10px;" onclick="openInspectFullscreenPage('${s.uid}')">📊 深度特权调阅页</button></td>
+            </tr>`;
+    });
+}
+
+// 放大版独立特权页：支持多级联动与无边界平铺
+function openInspectFullscreenPage(studentUid) {
+    let student = accountsDb.find(u => u.uid === studentUid); if(!student) return;
+    currentSelectedInspectUid = studentUid;
+    
+    document.getElementById('adminExclusiveDashboard').style.display = "none";
+    document.getElementById('adminInspectFullscreenPage').style.display = "block";
+
+    document.getElementById('inspectTargetNameText').innerText = student.name;
+    document.getElementById('inspectTargetUidText').innerText = student.uid;
+    document.getElementById('inspectGradeFilter').value = student.grade;
+
+    // 页面头部动态追加展现该生的升学规划画像
+    let countryText = student.country === '其他' ? student.customCountry : student.country;
+    document.getElementById('inspectTargetCountryInfoBox').innerText = `🎯 规划路线：${countryText || '暂无'} | 目标院校：${student.targetUniv || '未设定'} (${student.univLevel || '--'})`;
+
+    let record = studentElectiveSelectionsDb[studentUid] || {};
+    document.getElementById('adminUnlockActionBox').style.display = record.reqUnlock ? "flex" : "none";
+
+    renderInspectStudentCourses();
+    
+    let compTbody = document.getElementById('inspectCompetitionsTbody'); compTbody.innerHTML = "";
+    (studentCompetitionsDb[studentUid] || []).forEach(c=>{ compTbody.innerHTML+=`<tr><td>${c.name}</td><td>${c.award}</td></tr>`; });
+    let volTbody = document.getElementById('inspectVolunteersTbody'); volTbody.innerHTML = "";
+    (studentVolunteersDb[studentUid] || []).forEach(v=>{ volTbody.innerHTML+=`<tr><td>${v.place}</td><td>${v.hours}H</td><td>${v.status}</td></tr>`; });
+}
+
+function closeInspectFullscreenPage() {
+    document.getElementById('adminInspectFullscreenPage').style.display = "none";
+    document.getElementById('adminExclusiveDashboard').style.display = "block";
+    renderAdminStudentLookupList();
+}
+
+function renderInspectStudentCourses() {
+    let g = document.getElementById('inspectGradeFilter').value;
+    let tbody = document.getElementById('inspectCoursesTbody'); tbody.innerHTML = "";
+    let activeList = [];
+
+    globalMetaCoursesDb.forEach(c => {
+        if(c.grades.includes(g)) {
+            if(g === "9") {
+                if(c.name === "Pre-AP Algebra 2" || c.name === "Physics" || c.name.includes("语文") || c.name === "Pre-AP English 1" || c.name === "PE") { activeList.push(c); } 
+                else {
+                    let rec = studentElectiveSelectionsDb[currentSelectedInspectUid] || {};
+                    if(rec.electiveA === c.id || rec.electiveB === c.id) activeList.push(c);
+                }
+            } else { activeList.push(c); }
+        }
+    });
+
+    activeList.forEach((p, index) => {
+        let score = officialScoresDb[`${currentSelectedInspectUid}_${g}_${p.id}`] || "";
+        tbody.innerHTML += `
+            <tr>
+                <td style="padding:14px; font-size:1rem;"><b>${p.name}</b></td>
+                <td style="padding:14px;"><span style="color:var(--accent); font-weight:bold;">${p.cat}</span></td>
+                <td style="padding:14px;">
+                    <input type="number" value="${score}" id="inspectScoreInput_${index}" data-cid="${p.id}" style="width:110px; padding:6px; background:#000; color:#fff; border:1px solid var(--border); border-radius:4px; font-weight:bold; font-size:1rem; text-align:center;"> 分
+                </td>
+            </tr>`;
+    });
+}
+
+function executeAdminSaveBatchScores() {
+    let g = document.getElementById('inspectGradeFilter').value;
+    let inputs = document.getElementById('inspectCoursesTbody').querySelectorAll('input[type="number"]');
+    let isPass = true; inputs.forEach(input => { if(!validateScoreBoundaryCheck(input.value.trim())) isPass = false; });
+    if(!isPass) return; 
+
+    inputs.forEach(input => {
+        let cid = input.getAttribute('data-cid'); let val = input.value.trim();
+        let key = `${currentSelectedInspectUid}_${g}_${cid}`;
+        if(val !== "") officialScoresDb[key] = parseFloat(val); else delete officialScoresDb[key];
+    });
+    commitDataToStorage(); alert("✨ 多门课程原始分数已完成全局归档封存！");
+    renderInspectStudentCourses();
+}
+
+function executeAdminApproveUnlockElective() {
+    if(studentElectiveSelectionsDb[currentSelectedInspectUid]) {
+        studentElectiveSelectionsDb[currentSelectedInspectUid] = { locked: false, electiveA: "", electiveB: "", reqUnlock: false };
+        commitDataToStorage(); alert("🔓 已下达选课特许解锁令！");
+        document.getElementById('adminUnlockActionBox').style.display = "none";
+    }
+}
+
+function toggleCustomCompetitionInput() { document.getElementById('customCompName').value=""; document.getElementById('customCompFormItem').style.display = (document.getElementById('compNameSelect').value === '环境' || document.getElementById('compNameSelect').value === '其他') ? "block" : "none"; }
+function refreshBellBadgeCount() {
+    let count = registrationRequests.length + courseChangeRequests.length;
+    let badge = document.getElementById('bellBadgeCount'); if(badge) { badge.innerText = count; badge.style.display = count > 0 ? "block" : "none"; }
+}
+function openBellModal() {
+    document.getElementById('adminBellModal').style.display = "flex";
+    let tbodyReg = document.getElementById('bellRegisterRequestsTbody'); tbodyReg.innerHTML = "";
+    registrationRequests.forEach((r, idx) => {
+        tbodyReg.innerHTML += `<tr><td><b>${r.uid}</b></td><td>${r.name}</td><td>G${r.grade}</td><td><button class="btn btn-success" style="padding:2px 6px;" onclick="processRegisterDecision(${idx}, true)">准许开通</button></td></tr>`;
+    });
+    let tbodyChg = document.getElementById('bellCourseChangeRequestsTbody'); tbodyChg.innerHTML = "";
+    courseChangeRequests.forEach((c, idx) => {
+        tbodyChg.innerHTML += `<tr><td><b>${c.studentName}</b></td><td>${c.courseName} -> <span style="color:var(--accent);">${c.reason}</span></td><td><button class="btn btn-success" style="padding:2px 6px;" onclick="processCourseChangeDecision(${idx})">批准调换</button></td></tr>`;
+    });
+}
+function processRegisterDecision(index, isApprove) {
+    let req = registrationRequests[index];
+    if(isApprove) accountsDb.push({ uid: req.uid, pwd: req.pwd, role: "student", name: req.name, grade: req.grade, class: req.class });
+    registrationRequests.splice(index, 1); commitDataToStorage(); openBellModal(); renderAdminStudentLookupList();
+}
+function processCourseChangeDecision(index) {
+    alert("✨ 已处理并核准该换课要求。"); courseChangeRequests.splice(index, 1); commitDataToStorage(); openBellModal();
+}
+</script>
+</body>
+</html>
